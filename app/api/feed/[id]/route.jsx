@@ -260,13 +260,14 @@ async function handleFeedRequest(request, { params }, clientImageBase64 = null) 
         ? Math.max(566, Math.min(1350, rawH))
         : 1350;
 
-    // Geometría del modo 'frame': caja de foto 1080 x framePhotoH y franjas superior (logo) e inferior (textos)
+    // Geometría del modo 'frame': caja de foto 1080 x framePhotoH (hasta 810 para 4:3 exacto) y franjas superior (logo) e inferior (textos)
     const rawPh = parseInt(searchParams.get('ph') || '720', 10);
-    const framePhotoH = Number.isFinite(rawPh) ? Math.max(566, Math.min(760, rawPh)) : 720;
+    const framePhotoH = Number.isFinite(rawPh) ? Math.max(566, Math.min(810, rawPh)) : 720;
     const frameFreeH = 1350 - framePhotoH;
+    const topRatio = framePhotoH > 760 ? 0.36 : 0.38;
     const frameTopH =
       showLogo && showDetails
-        ? Math.round(frameFreeH * 0.38)
+        ? Math.round(frameFreeH * topRatio)
         : showDetails
           ? Math.round(frameFreeH * 0.24)
           : Math.round(frameFreeH / 2);

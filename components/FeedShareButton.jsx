@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Layers, Share, Copy, Check } from 'lucide-react';
 import { toast } from 'react-toastify';
-import { processImageInBrowser, processFramedBlurImageInBrowser, getFeedCanvasSizeForImage } from '@/utils/processImageInBrowser';
+import { processImageInBrowser, processFramedBlurImageInBrowser, getFeedCarouselLandscapeSize } from '@/utils/processImageInBrowser';
 import { convertBlobToJpeg } from '@/utils/convertBlobToJpeg';
 import { buildFeedCaption } from '@/utils/feedCaption';
 
@@ -82,44 +82,44 @@ export default function FeedShareButton({ property, variant = 'light' }) {
     const propertyId = property._id || property.id;
 
     try {
-      const firstImgEntry = property?.images?.[0];
-      const firstRawImgUrl =
-        typeof firstImgEntry === 'string' ? firstImgEntry : firstImgEntry?.url;
+      const carouselUrls = Array.from({ length: maxImages }, (_, idx) => {
+        const entry = property?.images?.[idx] || property?.images?.[0];
+        return typeof entry === 'string' ? entry : entry?.url;
+      });
 
       // 1. "Ampliar (4:5)" ('cover'): 1080x1350 a sangre.
-      // 2. "Apaisado (marco)" ('frame'): 1080x1350 (4:5 nativo) con foto apaisada entera en caja 1080xphotoH.
-      // 3. "Solo apaisado" ('landscape'): 1080xlandscapeH (proporción natural de la foto 1, 566..1350), plano sin logo ni textos.
+      // 2. "Apaisado (marco)" ('frame'): 1080x1350 (4:5 nativo) con caja común 1080xphotoH (566..810).
+      // 3. "Solo apaisado" ('landscape'): 1080xlandscapeH común para todas las láminas (566..1350), plano sin logo ni textos.
       const isFrameMode = fitMode === 'frame';
-      const firstSize =
-        (isFrameMode || isLandscapeOnly) && firstRawImgUrl
-          ? await getFeedCanvasSizeForImage(firstRawImgUrl)
-          : { width: 1080, height: 1350 };
+      const landscapeSize =
+        isFrameMode || isLandscapeOnly
+          ? await getFeedCarouselLandscapeSize(carouselUrls)
+          : { width: 1080, height: 1350, hasMixedLandscape: false, hasVertical: false };
 
       const targetW = 1080;
-      const targetH = isLandscapeOnly ? firstSize.height : 1350;
-      const photoH = isFrameMode ? Math.max(566, Math.min(760, firstSize.height)) : targetH;
+      const targetH = isLandscapeOnly ? landscapeSize.height : 1350;
+      const photoH = isFrameMode ? Math.max(566, Math.min(810, landscapeSize.height)) : targetH;
       const serverFit = isFrameMode ? 'frame' : 'cover';
 
       for (let i = 0; i < maxImages; i++) {
-        const imgEntry = property?.images?.[i] || property?.images?.[0];
-        const rawImgUrl = typeof imgEntry === 'string' ? imgEntry : imgEntry?.url;
+        const rawImgUrl = carouselUrls[i];
 
         // Procesar el encuadre en el navegador (0 créditos Cloudinary):
-        // - 'landscape': contain en 1080 x landscapeH (sin franjas, sin logo, sin texto)
-        // - 'frame' sin logo ni textos: portada 4:5 a sangre + láminas 2..7 apaisadas sobre fondo difuminado
-        // - 'frame' con logo/textos: contain en caja 1080 x photoH para componer en Satori
+        // - 'landscape': fit 'auto' en 1080 x landscapeH (unifica 4:3/16:9 con cover sin barras negras; protege verticales con contain)
+        // - 'frame' sin logo ni textos: portada 4:5 a sangre + láminas 2..7 unificadas sobre fondo difuminado
+        // - 'frame' con logo/textos: fit 'auto' en caja común 1080 x photoH para componer en Satori
         // - 'cover': cover 1080 x 1350
         const isCleanFrame = isFrameMode && !effectiveShowLogo && !effectiveShowDetails;
         const imageBase64 = !rawImgUrl
           ? null
           : isLandscapeOnly
-            ? await processImageInBrowser(rawImgUrl, targetW, targetH, { fit: 'contain' })
+            ? await processImageInBrowser(rawImgUrl, targetW, targetH, { fit: 'auto' })
             : isCleanFrame
               ? i === 0
                 ? await processImageInBrowser(rawImgUrl, targetW, targetH, { fit: 'cover' })
-                : await processFramedBlurImageInBrowser(rawImgUrl, targetW, targetH, photoH)
+                : await processFramedBlurImageInBrowser(rawImgUrl, targetW, targetH, photoH, { fit: 'auto' })
               : await processImageInBrowser(rawImgUrl, targetW, isFrameMode ? photoH : targetH, {
-                  fit: isFrameMode ? 'contain' : 'cover',
+                  fit: isFrameMode ? 'auto' : 'cover',
                 });
 
         let file = null;
