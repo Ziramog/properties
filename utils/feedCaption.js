@@ -1,6 +1,8 @@
 import { parsePrice } from './priceUtils.js';
 
 const ABBREV_REGEX = /\b(Av|Bv|Pje|Gral|Ing|Arq|Dr|Dra|Sr|Sra|Nro|aprox|ej|hs|tel|urb)\.\s+/gi;
+const BULLET_LINE_REGEX = /^\s*[-*•✔✔️]+\s*/;
+const MAX_IG_CAPTION_CHARS = 2200;
 
 /**
  * Formatea el precio del caption para Feed según la operación:
@@ -57,7 +59,7 @@ function buildSpecsLine(property) {
  * Divide la descripción en puntos breves y legibles respetando números con punto de miles
  * (ej. `$2.500.000`), abreviaturas comunes (`Av.`, `Ing.`) y signos sin usar lookbehind.
  */
-export function extractDescriptionBullets(property, maxBullets = 4, maxChars = 420) {
+export function extractDescriptionBullets(property, maxBullets = 30, maxChars = 1800) {
   const rawDesc = (property?.description || '').trim();
   const normalizedItems = [
     ...(property?.normalizedDescription?.highlights || []),
@@ -85,7 +87,7 @@ export function extractDescriptionBullets(property, maxBullets = 4, maxChars = 4
           .replace(/\s+/g, ' ')
           .trim()
       )
-      .filter((s) => s.length >= 6);
+      .filter((s) => s.length >= 2);
 
     candidates = lines;
   } else if (normalizedItems.length > 0) {
@@ -109,10 +111,68 @@ export function extractDescriptionBullets(property, maxBullets = 4, maxChars = 4
   return bullets;
 }
 
+function truncateCaptionBlock(text, maxChars) {
+  if (!text || maxChars <= 0) return '';
+  if (text.length <= maxChars) return text;
+  if (maxChars <= 1) return text.slice(0, maxChars);
+
+  const sliced = text.slice(0, maxChars - 1);
+  const lastBreak = Math.max(sliced.lastIndexOf('\n'), sliced.lastIndexOf(' '));
+  const cut = lastBreak > maxChars * 0.6 ? sliced.slice(0, lastBreak) : sliced;
+  return cut.trimEnd() + '…';
+}
+
+/**
+ * Formatea la descripción completa para el caption del Feed respetando el formato natural:
+ * - Párrafos narrativos e introducciones (ej. "...tales como:") se conservan sin `✔️`.
+ * - Líneas con viñeta (`-`, `*`, `•`, `✔`, `✔️`) se unifican con `✔️`.
+ * - Si no hay `description`, usa `normalizedDescription` como lista `✔️`.
+ * - Respeta el límite total de Instagram (2.200 caracteres) sin truncar arbitrariamente.
+ */
+function formatFeedDescription(property, maxChars) {
+  if (maxChars <= 0) return '';
+
+  const rawDesc = (property?.description || '').replace(/\r\n?/g, '\n').trim();
+
+  if (rawDesc) {
+    const formattedLines = [];
+    let pendingBlankLine = false;
+
+    for (const rawLine of rawDesc.split('\n')) {
+      const normalizedSpaces = rawLine.replace(/[ \t]+/g, ' ').trim();
+      if (!normalizedSpaces) {
+        if (formattedLines.length > 0) pendingBlankLine = true;
+        continue;
+      }
+
+      const isBullet = BULLET_LINE_REGEX.test(normalizedSpaces);
+      const cleanLine = isBullet
+        ? normalizedSpaces.replace(BULLET_LINE_REGEX, '').trim()
+        : normalizedSpaces;
+
+      if (cleanLine.length < 2) continue;
+
+      if (pendingBlankLine) {
+        formattedLines.push('');
+        pendingBlankLine = false;
+      }
+
+      formattedLines.push(isBullet ? `✔️ ${cleanLine}` : cleanLine);
+    }
+
+    return truncateCaptionBlock(formattedLines.join('\n'), maxChars);
+  }
+
+  const fallbackBullets = extractDescriptionBullets(property, 30, maxChars).map(
+    (bullet) => `✔️ ${bullet}`
+  );
+  return truncateCaptionBlock(fallbackBullets.join('\n'), maxChars);
+}
+
 /**
  * Genera el caption limpio para Feed de Instagram / Facebook con pocos emojis,
  * moneda diferenciada por operación (`💲` en pesos, `💲 USD` en dólares),
- * características con `✔️` y enlace al sitio web oficial.
+ * características con `✔️`, descripción completa y enlace al sitio web oficial.
  */
 export function buildFeedCaption(property) {
   const title = (property?.name || property?.type || 'Propiedad').trim();
@@ -124,26 +184,32 @@ export function buildFeedCaption(property) {
   const priceLine = formatFeedCaptionPrice(property);
 
   const specsLine = buildSpecsLine(property);
-  const descBullets = extractDescriptionBullets(property);
-  const characteristicLines = [];
-  if (specsLine) characteristicLines.push(`✔️ ${specsLine}`);
-  for (const bullet of descBullets) {
-    characteristicLines.push(`✔️ ${bullet}`);
-  }
-
   const cityTag = property?.location?.city?.replace(/\s+/g, '') || 'Propiedades';
 
-  const sections = [headline];
-  if (location) sections.push(`📍 ${location}`);
-  sections.push(priceLine);
+  const headerSections = [headline];
+  if (location) headerSections.push(`📍 ${location}`);
+  headerSections.push(priceLine);
 
-  if (characteristicLines.length > 0) {
-    sections.push(`Características:\n\n${characteristicLines.join('\n')}`);
+  const footerSection = `🔗 Más info en www.roggeroyroma.com\n#BienesRaices #Inmobiliaria #RoggeroYRoma #${cityTag}`;
+
+  const baseSections = [...headerSections];
+  if (specsLine) {
+    baseSections.push(`Características:\n\n✔️ ${specsLine}`);
   }
+  baseSections.push(footerSection);
 
-  sections.push(
-    `🔗 Más info en www.roggeroyroma.com\n#BienesRaices #Inmobiliaria #RoggeroYRoma #${cityTag}`
-  );
+  const fixedLength = baseSections.join('\n\n').length;
+  const availableForDesc = Math.max(0, MAX_IG_CAPTION_CHARS - fixedLength - 2);
+  const formattedDescription = formatFeedDescription(property, availableForDesc);
 
-  return sections.join('\n\n');
+  const finalSections = [...headerSections];
+  if (specsLine) {
+    finalSections.push(`Características:\n\n✔️ ${specsLine}`);
+  }
+  if (formattedDescription) {
+    finalSections.push(formattedDescription);
+  }
+  finalSections.push(footerSection);
+
+  return finalSections.join('\n\n');
 }
