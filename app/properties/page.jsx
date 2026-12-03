@@ -10,7 +10,7 @@ import LoadingOverlay from '@/components/shared/LoadingOverlay';
 import PropertiesContent from './PropertiesContent';
 
 const PropertiesPage = async ({ searchParams }) => {
-  const { type, term, operation, minPrice, maxPrice, bedrooms, baths, propertyType, status, sort, area, favoritos, granInversion } = searchParams;
+  const { type, term, operation, minPrice, maxPrice, bedrooms, baths, propertyType, status, sort, area, favoritos } = searchParams;
 
   const normalizedOp = operation && operation !== 'Todos' ? operation.toLowerCase() : '';
   const typePlural = type && type !== 'Todos'
@@ -19,8 +19,6 @@ const PropertiesPage = async ({ searchParams }) => {
 
   const title = favoritos === 'true'
     ? 'Mis Favoritos'
-    : granInversion === 'true'
-    ? 'Grandes Inversiones'
     : normalizedOp === 'alquiler'
     ? (typePlural ? `${typePlural} en Alquiler` : term && term !== 'Ciudad' ? `Alquileres en ${term}` : 'Alquileres')
     : typePlural

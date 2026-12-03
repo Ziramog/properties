@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Home, Building2, Building, Mountain, Sprout, Store, TrendingUp } from 'lucide-react';
+import { Home, Building2, Building, Mountain, Sprout, Store } from 'lucide-react';
 import SectionBox from '@/components/sections/SectionBox';
 import ScrollReveal from '@/components/shared/ScrollReveal';
 
@@ -12,7 +12,6 @@ const CATEGORIES = [
   { type: 'Terreno', icon: Mountain, label: 'Terrenos' },
   { type: 'Campo', icon: Sprout, label: 'Campos' },
   { type: 'Inmueble Comercial', icon: Store, label: 'Locales' },
-  { type: 'Gran Inversión', icon: TrendingUp, label: 'Inversión' },
 ];
 
 const CategoryCards = () => {
@@ -21,11 +20,7 @@ const CategoryCards = () => {
 
   const handleClick = (type) => {
     setActive(type);
-    if (type === 'Gran Inversión') {
-      router.push('/properties?granInversion=true');
-    } else {
-      router.push(`/properties?type=${encodeURIComponent(type)}`);
-    }
+    router.push(`/properties?type=${encodeURIComponent(type)}`);
   };
 
   return (
@@ -47,7 +42,7 @@ const CategoryCards = () => {
         </div>
 
         {/* Cards Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3 md:gap-5">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 md:gap-5">
           {CATEGORIES.map(({ type, label, icon: Icon }) => {
             const isActive = active === type;
             return (

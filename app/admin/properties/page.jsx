@@ -40,7 +40,6 @@ const AdminPropertiesPage = async ({ searchParams }) => {
         canShareSocial={canShareSocial}
         defaultType={searchParams?.type || ''} 
         defaultOperation={searchParams?.operation || ''}
-        defaultGranInversion={searchParams?.granInversion === 'true'} 
         defaultFeatured={searchParams?.is_featured === 'true' ? 'yes' : ''}
         defaultPublished={searchParams?.status === 'active' ? 'yes' : ''}
       />

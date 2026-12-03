@@ -2,12 +2,12 @@
 import { useState, useRef, useCallback, useMemo, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import ScrollReveal from './shared/ScrollReveal';
-import { filterProperties, isGranInversion } from '@/utils/filterProperties';
+import { filterProperties } from '@/utils/filterProperties';
 import { useFilters } from '@/hooks/useFilters';
 import { generateWhatsAppLink } from '@/utils/whatsapp';
 import { getPriceDisplay } from '@/utils/propertyDisplay';
 import { FaBed, FaBath, FaWhatsapp, FaExpand, FaTimes } from 'react-icons/fa';
-import { TrendingUp, MapPin } from 'lucide-react';
+import { MapPin } from 'lucide-react';
 import Link from 'next/link';
 
 const MapView = dynamic(() => import('./MapView'), {
@@ -154,7 +154,6 @@ const PropertyDetail = ({ property, onClose }) => {
 const MapProperties = ({ initialProperties = [] }) => {
   const [selectedPropertyId, setSelectedPropertyId] = useState(null);
   const [activeType, setActiveType] = useState('Casa');
-  const [showGranInversion, setShowGranInversion] = useState(false);
   const [showMobileDetail, setShowMobileDetail] = useState(false);
   const [sheetPosition, setSheetPosition] = useState(1); // 0=closed, 1=peek, 2=half, 3=full
   const sheetRef = useRef(null);
@@ -163,10 +162,8 @@ const MapProperties = ({ initialProperties = [] }) => {
   const mapRef = useRef(null);
 
   const filteredProperties = useMemo(() => {
-    let result = filterProperties(initialProperties, { ...filters, type: activeType });
-    if (showGranInversion) result = result.filter(isGranInversion);
-    return result;
-  }, [initialProperties, filters, activeType, showGranInversion]);
+    return filterProperties(initialProperties, { ...filters, type: activeType });
+  }, [initialProperties, filters, activeType]);
 
   const selectedProperty = useMemo(
     () => initialProperties.find((p) => p._id === selectedPropertyId) || null,
@@ -248,9 +245,9 @@ const MapProperties = ({ initialProperties = [] }) => {
               {PROPERTY_TYPES.map((type) => (
                 <button
                   key={type}
-                  onClick={() => { setActiveType(type); setShowGranInversion(false); }}
+                  onClick={() => setActiveType(type)}
                   className={`h-8 md:h-9 px-3 md:px-5 border-[1.5px] text-[12px] md:text-[13px] font-medium rounded transition-all duration-150 whitespace-nowrap ${
-                    activeType === type && !showGranInversion
+                    activeType === type
                       ? 'bg-[var(--color-brand)] border-[var(--color-brand)] text-white shadow-[0_2px_8px_rgba(242,107,46,0.3)]'
                       : 'bg-white border-[var(--color-border-strong)] text-[var(--color-ink)] hover:border-[var(--color-brand)] hover:text-[var(--color-brand)]'
                   }`}
@@ -258,23 +255,6 @@ const MapProperties = ({ initialProperties = [] }) => {
                   {type}
                 </button>
               ))}
-
-              <div className="w-px h-5 bg-[var(--color-border-strong)] flex-shrink-0 mx-1" />
-
-              <button
-                onClick={() => {
-                  setShowGranInversion((prev) => !prev);
-                  if (!showGranInversion) setActiveType('Casa');
-                }}
-                className={`h-8 md:h-9 px-3 md:px-5 border-[1.5px] text-[12px] md:text-[13px] font-medium rounded transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap ${
-                  showGranInversion
-                    ? 'bg-[var(--color-brand)] border-[var(--color-brand)] text-white shadow-[0_2px_8px_rgba(242,107,46,0.3)]'
-                    : 'bg-white border-[var(--color-border-strong)] text-[var(--color-ink)] hover:border-[var(--color-brand)] hover:text-[var(--color-brand)]'
-                }`}
-              >
-                <TrendingUp className="w-3.5 h-3.5" />
-                +300k
-              </button>
             </div>
           </ScrollReveal>
         </div>

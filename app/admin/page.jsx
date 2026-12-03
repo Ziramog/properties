@@ -11,7 +11,6 @@ import { authOptions } from '@/utils/authOptions';
 import connectDB from '@/config/database';
 import Property from '@/models/Property';
 import Quotation from '@/models/Quotation';
-import { isGranInversion } from '@/utils/filterProperties';
 import {
   Home,
   Building2,
@@ -19,7 +18,6 @@ import {
   Sprout,
   Map,
   Store,
-  TrendingUp,
   User,
   Star,
   Layers,
@@ -52,10 +50,6 @@ const AdminPage = async () => {
     }))
   );
 
-  // Gran Inversión: price >= 300k OR square_feet >= 10,000
-  const allPropsForGI = await Property.find({}, 'price square_feet').lean();
-  const granInversionCount = allPropsForGI.filter((p) => isGranInversion(p)).length;
-
   const CATEGORIES = [
     { type: 'Casa', Icon: Home, color: '#F26B2E' },
     { type: 'Departamento', Icon: Building2, color: '#652660' },
@@ -63,7 +57,6 @@ const AdminPage = async () => {
     { type: 'Campo', Icon: Sprout, color: '#25D366' },
     { type: 'Terreno', Icon: Map, color: '#60A5FA' },
     { type: 'Inmueble Comercial', Icon: Store, color: '#E94560' },
-    { type: 'Gran Inversión', Icon: TrendingUp, color: '#FFD700', count: granInversionCount, href: '/admin/properties?granInversion=true' },
   ];
 
   const NAV_LINKS = [
@@ -108,13 +101,13 @@ const AdminPage = async () => {
 
       {/* Category cards: 6 cards */}
       <div className="mb-6">
-        <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
           {CATEGORIES.map((cat, index) => {
-            const count = cat.count !== undefined ? cat.count : categoryCounts.find((c) => c.type === cat.type)?.count || 0;
+            const count = categoryCounts.find((c) => c.type === cat.type)?.count || 0;
             return (
               <MotionCard key={cat.type} delay={0.2 + index * 0.1} color={cat.color}>
                 <Link
-                  href={cat.href || `/admin/properties?type=${encodeURIComponent(cat.type)}`}
+                  href={`/admin/properties?type=${encodeURIComponent(cat.type)}`}
                   className="block h-full bg-[#161616] border border-[#222] rounded-sm p-5 hover:border-[#333] transition-colors text-center group"
                 >
                   <cat.Icon className="w-7 h-7 mx-auto mb-3 opacity-80 group-hover:opacity-100 group-hover:scale-110 transition-all" style={{ color: cat.color }} strokeWidth={1.5} />

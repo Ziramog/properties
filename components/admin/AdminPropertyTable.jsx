@@ -4,12 +4,11 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import deleteProperty from '@/app/actions/deleteProperty';
 import { toast } from 'react-toastify';
-import { isGranInversion } from '@/utils/filterProperties';
 import { formatPriceDisplay } from '@/utils/priceUtils';
 import { Share2, X } from 'lucide-react';
 import SocialSharePanel from '@/components/SocialSharePanel';
 
-const AdminPropertyTable = ({ properties = [], customLabels = [], canShareSocial = false, defaultType = '', defaultOperation = '', defaultGranInversion = false, defaultFeatured = '', defaultPublished = '' }) => {
+const AdminPropertyTable = ({ properties = [], customLabels = [], canShareSocial = false, defaultType = '', defaultOperation = '', defaultFeatured = '', defaultPublished = '' }) => {
   const router = useRouter();
   const [items, setItems] = useState(properties);
   const [search, setSearch] = useState('');
@@ -17,7 +16,6 @@ const AdminPropertyTable = ({ properties = [], customLabels = [], canShareSocial
   const [filterOp, setFilterOp] = useState(defaultOperation);
   const [filterFeatured, setFilterFeatured] = useState(defaultFeatured);
   const [filterStatus, setFilterStatus] = useState('');
-  const [filterGranInversion, setFilterGranInversion] = useState(defaultGranInversion ? 'yes' : '');
   const [filterPublished, setFilterPublished] = useState(defaultPublished);
   const [showMobileFilters, setShowMobileFilters] = useState(false);
   const [shareProp, setShareProp] = useState(null);
@@ -50,12 +48,10 @@ const AdminPropertyTable = ({ properties = [], customLabels = [], canShareSocial
     if (filterFeatured === 'yes') result = result.filter(p => p.is_featured);
     if (filterFeatured === 'no') result = result.filter(p => !p.is_featured);
     if (filterStatus) result = result.filter(p => p.status === filterStatus);
-    if (filterGranInversion === 'yes') result = result.filter(p => isGranInversion(p));
-    if (filterGranInversion === 'no') result = result.filter(p => !isGranInversion(p));
     if (filterPublished === 'yes') result = result.filter(p => p.is_published !== false);
     if (filterPublished === 'no') result = result.filter(p => p.is_published === false);
     return result;
-  }, [items, search, filterType, filterOp, filterFeatured, filterStatus, filterGranInversion, filterPublished]);
+  }, [items, search, filterType, filterOp, filterFeatured, filterStatus, filterPublished]);
 
   const handleDelete = async (id, name) => {
     if (!confirm(`¿Eliminar "${name}"? Esta acción no se puede deshacer.`)) return;
@@ -99,10 +95,10 @@ const AdminPropertyTable = ({ properties = [], customLabels = [], canShareSocial
     Campo: 'Campo', 'Inmueble Comercial': 'Comercial', 'Gran Inversión': 'Inversión',
   };
 
-  const hasActiveFilters = search || filterType || filterOp || filterFeatured || filterStatus || filterGranInversion || filterPublished;
+  const hasActiveFilters = search || filterType || filterOp || filterFeatured || filterStatus || filterPublished;
 
   const clearFilters = () => {
-    setSearch(''); setFilterType(''); setFilterOp(''); setFilterFeatured(''); setFilterStatus(''); setFilterGranInversion(''); setFilterPublished('');
+    setSearch(''); setFilterType(''); setFilterOp(''); setFilterFeatured(''); setFilterStatus(''); setFilterPublished('');
   };
 
   const selectCls = 'text-[12px] bg-[#0a0a0a] border border-[#333] rounded-sm px-3 py-2 text-white outline-none focus:border-[var(--color-brand)] transition-colors w-full';
@@ -176,11 +172,6 @@ const AdminPropertyTable = ({ properties = [], customLabels = [], canShareSocial
               {customLabels.map(label => (
                 <option key={label} value={label}>{label}</option>
               ))}
-            </select>
-            <select value={filterGranInversion} onChange={(e) => setFilterGranInversion(e.target.value)} className={selectCls}>
-              <option value="">Gran Inversión: Todas</option>
-              <option value="yes">Sí</option>
-              <option value="no">No</option>
             </select>
             <select value={filterPublished} onChange={(e) => setFilterPublished(e.target.value)} className={selectCls}>
               <option value="">Visibilidad: Todas</option>

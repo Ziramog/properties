@@ -9,8 +9,7 @@ const typeSynonyms = {
   'Departamento': ['departamento', 'departamentos', 'depto', 'deptos', 'dpto', 'piso', 'semipiso'],
   'Dúplex': ['duplex', 'dúplex'],
   'Inmueble Comercial': ['local', 'locales', 'oficina', 'oficinas', 'galpon', 'galpones', 'deposito', 'comercial', 'comercio', 'fondo de comercio'],
-  'Campo': ['campo', 'campos', 'chacra', 'chacras', 'finca', 'estancia'],
-  'Gran Inversión': ['inversion', 'inversiones', 'desarrollo', 'edificio', 'hotel', 'complejo']
+  'Campo': ['campo', 'campos', 'chacra', 'chacras', 'finca', 'estancia']
 };
 
 const operationSynonyms = {

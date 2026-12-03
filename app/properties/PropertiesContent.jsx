@@ -15,7 +15,7 @@ import { interpretSearchTerm } from '@/utils/searchSemantics';
 export default async function PropertiesContent({ searchParams, subtitle }) {
   await connectDB();
 
-  let { pageSize = 9, page = 1, type, term, minPrice, maxPrice, bedrooms, baths, operation, area, propertyType, status, sort, favoritos, granInversion } = searchParams;
+  let { pageSize = 9, page = 1, type, term, minPrice, maxPrice, bedrooms, baths, operation, area, propertyType, status, sort, favoritos } = searchParams;
 
   // Semantic interpretation fallback (in case user hits URL directly)
   if (term && term !== 'Ciudad') {
@@ -27,13 +27,11 @@ export default async function PropertiesContent({ searchParams, subtitle }) {
 
   const filter = { is_published: { $ne: false } };
 
-  if (granInversion !== 'true') {
-    if (type && type !== 'Todos') {
-      if (/^d[uú]plex$/i.test(type.trim())) {
-        filter.type = /^d[uú]plex$/i;
-      } else {
-        filter.type = type;
-      }
+  if (type && type !== 'Todos') {
+    if (/^d[uú]plex$/i.test(type.trim())) {
+      filter.type = /^d[uú]plex$/i;
+    } else {
+      filter.type = type;
     }
   }
   
@@ -125,11 +123,6 @@ export default async function PropertiesContent({ searchParams, subtitle }) {
       if (priceMax && numericPrice > priceMax) return false;
       return true;
     });
-  }
-
-  if (granInversion === 'true') {
-    const { isGranInversion } = await import('@/utils/filterProperties');
-    filteredProperties = filteredProperties.filter(isGranInversion);
   }
 
   if (sort === 'price-asc' || sort === 'price-desc') {
