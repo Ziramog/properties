@@ -8,6 +8,15 @@ import { MapPin } from 'lucide-react';
 import { generateWhatsAppLink, PHONE_NUMBER, PHONE_DISPLAY } from '@/utils/whatsapp';
 import { trackWhatsappClick, trackMapClick, trackContactFormSubmitted, trackSocialClick } from '@/utils/analytics';
 
+const FOOTER_PROPERTY_LINKS = [
+  { href: '/properties?operation=alquiler', label: 'Alquileres' },
+  { href: '/properties?type=Casa&operation=venta', label: 'Casas' },
+  { href: '/properties?type=Departamento&operation=venta', label: 'Departamentos' },
+  { href: '/properties?type=D%C3%BAplex&operation=venta', label: 'Dúplex' },
+  { href: '/properties?type=Campo&operation=venta', label: 'Campos' },
+  { href: '/properties?type=Terreno&operation=venta', label: 'Terrenos' },
+];
+
 const Footer = ({ 
   footerDescription = 'En Roggero & Roma te acompañamos en cada paso. Nuestra experiencia asegura las mejores oportunidades del mercado inmobiliario.',
   contactEmail = 'roggeroroma@hotmail.com',
@@ -106,14 +115,7 @@ const Footer = ({
                       Propiedades
                     </span>
                     <ul>
-                      {[
-                        { href: '/properties?operation=alquiler', label: 'Alquileres' },
-                        { href: '/properties?type=Casa', label: 'Casas' },
-                        { href: '/properties?type=Departamento', label: 'Departamentos' },
-                        { href: '/properties?type=D%C3%BAplex', label: 'Dúplex' },
-                        { href: '/properties?type=Campo', label: 'Campos' },
-                        { href: '/properties?type=Terreno', label: 'Terrenos' },
-                      ].map(l => (
+                      {FOOTER_PROPERTY_LINKS.map(l => (
                         <li key={l.href}>
                           <Link href={l.href} className="block text-[13px] text-white/70 font-light py-[5px] pr-[10px] hover:text-white transition-colors">
                             {l.label}
@@ -121,7 +123,7 @@ const Footer = ({
                         </li>
                       ))}
                       <li>
-                        <Link href="/properties" className="block text-[13px] text-white/70 font-light py-[5px] pr-[10px] hover:text-white transition-colors">
+                        <Link href="/properties?operation=venta" className="block text-[13px] text-white/70 font-light py-[5px] pr-[10px] hover:text-white transition-colors">
                           Ver todas
                         </Link>
                       </li>
@@ -297,19 +299,12 @@ const Footer = ({
             <div>
               <span className="block text-[15px] text-white uppercase font-bold mb-3" style={{ fontFamily: 'var(--font-heading)' }}>Propiedades</span>
               <div className="grid grid-cols-2 gap-y-1">
-                {[
-                  { href: '/properties?operation=alquiler', label: 'Alquileres' },
-                  { href: '/properties?type=Casa', label: 'Casas' },
-                  { href: '/properties?type=Departamento', label: 'Departamentos' },
-                  { href: '/properties?type=D%C3%BAplex', label: 'Dúplex' },
-                  { href: '/properties?type=Campo', label: 'Campos' },
-                  { href: '/properties?type=Terreno', label: 'Terrenos' },
-                ].map(l => (
+                {FOOTER_PROPERTY_LINKS.map(l => (
                   <Link key={l.href} href={l.href} className="text-[13px] text-white/60 font-light py-[3px] hover:text-white transition-colors">
                     {l.label}
                   </Link>
                 ))}
-                <Link href="/properties" className="text-[13px] text-white/60 font-light py-[3px] hover:text-white transition-colors">
+                <Link href="/properties?operation=venta" className="text-[13px] text-white/60 font-light py-[3px] hover:text-white transition-colors">
                   Ver todas
                 </Link>
               </div>

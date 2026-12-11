@@ -147,7 +147,7 @@ const Hero = ({ title = 'Vendemos Inmuebles, Construimos Confianza', subtitle = 
     const interpreted = interpretSearchTerm(filters.term || '');
     const finalTerm = interpreted.term;
     const finalType = interpreted.type || (filters.type && filters.type !== 'Todos' ? filters.type : null);
-    const finalOp = interpreted.operation || (filters.operation && filters.operation !== 'Todos' ? filters.operation : null);
+    const finalOp = interpreted.operation || (filters.operation === 'Todos' ? 'todas' : filters.operation || null);
 
     if (finalTerm) {
       params.set('term', finalTerm);
@@ -348,7 +348,7 @@ const Hero = ({ title = 'Vendemos Inmuebles, Construimos Confianza', subtitle = 
                     const interpreted = interpretSearchTerm(mobileValue || '');
                     const finalTerm = interpreted.term;
                     const finalType = interpreted.type || (filters.type && filters.type !== 'Todos' ? filters.type : null);
-                    const finalOp = interpreted.operation || (filters.operation && filters.operation !== 'Todos' ? filters.operation : null);
+                    const finalOp = interpreted.operation || (filters.operation === 'Todos' ? 'todas' : filters.operation || null);
                     
                     if (finalTerm) {
                       params.set('term', finalTerm);

@@ -35,8 +35,14 @@ export default async function PropertiesContent({ searchParams, subtitle }) {
     }
   }
   
-  if (operation && operation !== 'Todos') {
-    filter.operation = operation.toLowerCase();
+  const normalizedOp = operation ? operation.toLowerCase() : '';
+  const isAllOps = ['todas', 'todos', 'all'].includes(normalizedOp);
+
+  if (normalizedOp && !isAllOps) {
+    filter.operation = normalizedOp === 'venta' ? { $ne: 'alquiler' } : normalizedOp;
+  } else if (!isAllOps && favoritos !== 'true') {
+    // Excluir alquileres por defecto; solo se muestran desde Alquileres o búsqueda explícita
+    filter.operation = { $ne: 'alquiler' };
   }
 
   if (term && term !== 'Ciudad' && term.trim() !== '') {

@@ -114,7 +114,13 @@ export default function MapAllProperties({ initialProperties = [] }) {
 
     if (activeFilters.operation) {
       const targetOp = activeFilters.operation.toLowerCase();
-      result = result.filter(p => String(p.operation || '').toLowerCase() === targetOp);
+      if (!['todas', 'todos', 'all'].includes(targetOp)) {
+        result = result.filter(p =>
+          targetOp === 'venta'
+            ? String(p.operation || '').toLowerCase() !== 'alquiler'
+            : String(p.operation || '').toLowerCase() === targetOp
+        );
+      }
     }
 
     if (activeFilters.price) {

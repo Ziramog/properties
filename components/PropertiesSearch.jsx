@@ -13,7 +13,7 @@ const TIPO_OPTIONS = [
   { value: 'Inmueble Comercial', label: 'Inmueble Comercial' },
 ];
 const OPERATION_OPTIONS = [
-  { value: '', label: 'Todas' },
+  { value: 'todas', label: 'Todas' },
   { value: 'venta', label: 'Venta' },
   { value: 'alquiler', label: 'Alquiler' },
 ];
@@ -53,7 +53,9 @@ const STATUS_CHECKBOXES = [
   { value: 'AMOBLADA', label: 'Amoblada' },
 ];
 
-export default function PropertiesSearch({ currentFilters = {}, onFilter, title = 'Búsqueda de Propiedades' }) {
+const EMPTY_FILTERS = {};
+
+export default function PropertiesSearch({ currentFilters = EMPTY_FILTERS, onFilter, title = 'Búsqueda de Propiedades' }) {
   const router = useRouter();
   const [expanded, setExpanded] = useState(false);
   const [showCityDropdown, setShowCityDropdown] = useState(false);
@@ -81,9 +83,30 @@ export default function PropertiesSearch({ currentFilters = {}, onFilter, title 
     sort: currentFilters.sort || 'newest',
   });
 
+  const filtersKey = JSON.stringify(currentFilters);
+  const prevFiltersKeyRef = useRef(filtersKey);
+
   useEffect(() => {
-    setFilters((prev) => ({ ...prev, sort: currentFilters.sort || 'newest' }));
-  }, [currentFilters.sort]);
+    if (prevFiltersKeyRef.current === filtersKey) return;
+    prevFiltersKeyRef.current = filtersKey;
+    setFilters({
+      term: currentFilters.term || '',
+      address: currentFilters.address || '',
+      tipo: currentFilters.tipo || '',
+      operation: currentFilters.operation || '',
+      area: currentFilters.area || '',
+      price: currentFilters.price || '',
+      minPrice: currentFilters.minPrice || '',
+      maxPrice: currentFilters.maxPrice || '',
+      bedrooms: currentFilters.bedrooms || '',
+      baths: currentFilters.baths || '',
+      'property-type': currentFilters['property-type'] || [],
+      status: currentFilters.status || [],
+      sort: currentFilters.sort || 'newest',
+    });
+    setCitySearch(currentFilters.term || '');
+    setOpenDropdown(null);
+  }, [filtersKey, currentFilters]);
 
   const [focused, setFocused] = useState({
     term: false, address: false, tipo: false, operation: false, area: false, price: false, bedrooms: false, baths: false,

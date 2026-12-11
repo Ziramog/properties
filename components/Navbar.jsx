@@ -9,6 +9,17 @@ import logo from '@/assets/images/logo-white.png';
 import { signIn, signOut, useSession, getProviders } from 'next-auth/react';
 import { trackWhatsappClick, trackPhoneClick } from '@/utils/analytics';
 
+const PROPERTY_MENU_ITEMS = [
+  { label: 'Alquileres', href: '/properties?operation=alquiler' },
+  { label: 'Casas', href: '/properties?type=Casa&operation=venta' },
+  { label: 'Deptos', href: '/properties?type=Departamento&operation=venta' },
+  { label: 'Dúplex', href: '/properties?type=D%C3%BAplex&operation=venta' },
+  { label: 'Terrenos', href: '/properties?type=Terreno&operation=venta' },
+  { label: 'Comerciales', href: '/properties?type=Inmueble+Comercial&operation=venta' },
+  { label: 'Campos', href: '/properties?type=Campo&operation=venta' },
+  { label: 'Todas las propiedades', href: '/properties?operation=venta' },
+];
+
 const Navbar = ({ contactEmail = 'roggeroroma@hotmail.com', contactPhone = '+54 9 3547 563911' }) => {
   const { data: session } = useSession();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -120,18 +131,9 @@ const Navbar = ({ contactEmail = 'roggeroroma@hotmail.com', contactPhone = '+54 
                   position: 'absolute', top: '100%', left: '50%', transform: 'translateX(-50%)', zIndex: 50,
                 }}>
                   <ul className="bg-black rounded-[6px] min-w-[200px] text-center shadow-[0_8px_14px_-3px_rgba(255,255,255,0.1)] mt-2">
-                    {[
-                      { label: 'Alquileres', query: 'operation=alquiler' },
-                      { label: 'Casas', query: 'type=Casa' },
-                      { label: 'Deptos', query: 'type=Departamento' },
-                      { label: 'Dúplex', query: 'type=D%C3%BAplex' },
-                      { label: 'Terrenos', query: 'type=Terreno' },
-                      { label: 'Comerciales', query: 'type=Inmueble+Comercial' },
-                      { label: 'Campos', query: 'type=Campo' },
-                      { label: 'Todas las propiedades', query: '' },
-                    ].map(item => (
-                      <li key={item.label} className="border-b border-[#252525] last:border-b-0">
-                        <Link href={`/properties${item.query ? `?${item.query}` : ''}`} className="block text-white text-[13px] px-5 py-[15px] font-normal uppercase tracking-wider hover:opacity-40">
+                    {PROPERTY_MENU_ITEMS.map(item => (
+                      <li key={item.href} className="border-b border-[#252525] last:border-b-0">
+                        <Link href={item.href} onClick={() => setDesktopDropdown(null)} className="block text-white text-[13px] px-5 py-[15px] font-normal uppercase tracking-wider hover:opacity-40">
                           {item.label}
                         </Link>
                       </li>
@@ -252,7 +254,7 @@ const Navbar = ({ contactEmail = 'roggeroroma@hotmail.com', contactPhone = '+54 
           <nav className="flex-1 flex flex-col px-0">
             {/* Destacadas */}
             <div className={`border-b border-white/[.08] ${isMobileMenuOpen ? 'mobile-item' : ''}`} style={{ animationDelay: '0.3s' }}>
-              <Link href="/properties" className="block text-white text-[22px] py-[15px] hover:text-[var(--color-brand)] transition-colors" style={{ fontFamily: "'Lato', sans-serif", fontWeight: 400 }} onClick={() => setIsMobileMenuOpen(false)}>
+              <Link href="/#propiedades-destacadas" className="block text-white text-[22px] py-[15px] hover:text-[var(--color-brand)] transition-colors" style={{ fontFamily: "'Lato', sans-serif", fontWeight: 400 }} onClick={() => setIsMobileMenuOpen(false)}>
                 Destacadas
               </Link>
             </div>
@@ -270,16 +272,7 @@ const Navbar = ({ contactEmail = 'roggeroroma@hotmail.com', contactPhone = '+54 
                 </svg>
               </button>
               <div className={`overflow-hidden transition-all duration-300 ${mobileSubOpen ? 'max-h-[420px] opacity-100 mb-3' : 'max-h-0 opacity-0'}`}>
-                {[
-                  { href: '/properties?operation=alquiler', label: 'Alquileres' },
-                  { href: '/properties?type=Casa', label: 'Casas' },
-                  { href: '/properties?type=Departamento', label: 'Deptos' },
-                  { href: '/properties?type=D%C3%BAplex', label: 'Dúplex' },
-                  { href: '/properties?type=Terreno', label: 'Terrenos' },
-                  { href: '/properties?type=Inmueble+Comercial', label: 'Comerciales' },
-                  { href: '/properties?type=Campo', label: 'Campos' },
-                  { href: '/properties', label: 'Todas las propiedades' },
-                ].map(l => (
+                {PROPERTY_MENU_ITEMS.map(l => (
                     <Link key={l.href} href={l.href} className="block text-white/70 text-[16px] py-2 pl-4 hover:text-white transition-colors" style={{ fontFamily: "'Lato', sans-serif", fontWeight: 400 }} onClick={() => setIsMobileMenuOpen(false)}>
                     {l.label}
                   </Link>

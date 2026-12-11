@@ -12,7 +12,9 @@ import PropertiesContent from './PropertiesContent';
 const PropertiesPage = async ({ searchParams }) => {
   const { type, term, operation, minPrice, maxPrice, bedrooms, baths, propertyType, status, sort, area, favoritos } = searchParams;
 
-  const normalizedOp = operation && operation !== 'Todos' ? operation.toLowerCase() : '';
+  const rawOp = operation ? operation.toLowerCase() : '';
+  const isAllOps = ['todas', 'todos', 'all'].includes(rawOp);
+  const normalizedOp = rawOp && !isAllOps ? rawOp : '';
   const typePlural = type && type !== 'Todos'
     ? (type === 'Inmueble Comercial' ? 'Inmuebles Comerciales' : /^d[uú]plex$/i.test(type) ? 'Dúplex' : `${type}s`)
     : null;
@@ -37,13 +39,13 @@ const PropertiesPage = async ({ searchParams }) => {
     ? `Búsqueda en ${term.toUpperCase()}`
     : 'Búsqueda de Propiedades';
 
-  const isFiltered = !!(type && type !== 'Todos') || !!(term && term !== 'Ciudad') || !!normalizedOp;
+  const isFiltered = !!(type && type !== 'Todos') || !!(term && term !== 'Ciudad') || !!normalizedOp || isAllOps;
 
   const currentFilters = {
     term: searchParams.term || '',
     address: searchParams.address || '',
     tipo: type && /^d[uú]plex$/i.test(type) ? 'Dúplex' : (type || ''),
-    operation: normalizedOp,
+    operation: isAllOps ? 'todas' : normalizedOp,
     area: area || '',
     price: searchParams.price || (minPrice || maxPrice ? `${minPrice || '0'}-${maxPrice || '0'}` : ''),
     minPrice: minPrice || '',
