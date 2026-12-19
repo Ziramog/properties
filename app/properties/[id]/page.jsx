@@ -14,6 +14,7 @@ import ScrollReveal from '@/components/shared/ScrollReveal';
 import SectionTitle from '@/components/shared/SectionTitle';
 import JsonLd from '@/components/JsonLd';
 import { convertToSerializeableObject } from '@/utils/convertToObject';
+import { SITE_URL } from '@/utils/siteUrl';
 import Link from 'next/link';
 
 export const revalidate = 600;
@@ -86,7 +87,7 @@ const PropertyPage = async ({ params }) => {
       return cleaned ? parseInt(cleaned, 10) : null;
     };
 
-    const propertyImage = property.images?.[0]?.url || 'https://properties-srs5.vercel.app/images/og-default.jpg';
+    const propertyImage = property.images?.[0]?.url || `${SITE_URL}/images/og-default.jpg`;
     const propertyPrice = parsePrice(property.price);
 
     const realEstateJsonLd = {
@@ -94,7 +95,7 @@ const PropertyPage = async ({ params }) => {
       '@type': 'RealEstateListing',
       name: property.name || 'Propiedad',
       description: property.description || '',
-      url: `https://properties-srs5.vercel.app/properties/${property._id}`,
+      url: `${SITE_URL}/properties/${property._id}`,
       image: propertyImage,
       datePosted: property.createdAt,
       offers: {
@@ -141,19 +142,19 @@ const PropertyPage = async ({ params }) => {
           '@type': 'ListItem',
           position: 1,
           name: 'Inicio',
-          item: 'https://properties-srs5.vercel.app/',
+          item: `${SITE_URL}/`,
         },
         {
           '@type': 'ListItem',
           position: 2,
           name: 'Propiedades',
-          item: 'https://properties-srs5.vercel.app/properties',
+          item: `${SITE_URL}/properties`,
         },
         {
           '@type': 'ListItem',
           position: 3,
           name: property.name || 'Propiedad',
-          item: `https://properties-srs5.vercel.app/properties/${property._id}`,
+          item: `${SITE_URL}/properties/${property._id}`,
         },
       ],
     };

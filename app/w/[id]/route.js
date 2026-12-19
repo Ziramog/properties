@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import connectDB from '@/config/database';
 import Property from '@/models/Property';
 import { generateWhatsAppLink } from '@/utils/whatsapp';
+import { getCanonicalOrigin } from '@/utils/siteUrl';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,11 +14,7 @@ export const dynamic = 'force-dynamic';
  */
 export async function GET(request, { params }) {
   const { id } = await params;
-  const reqOrigin = new URL(request.url).origin;
-  const isLocal = reqOrigin.includes('localhost') || reqOrigin.includes('127.0.0.1');
-  const origin = isLocal
-    ? process.env.NEXT_PUBLIC_DOMAIN || 'https://roggeroyroma.com'
-    : reqOrigin;
+  const origin = getCanonicalOrigin(new URL(request.url).origin);
 
   try {
     if (id && mongoose.Types.ObjectId.isValid(id)) {

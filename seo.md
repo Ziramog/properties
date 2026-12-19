@@ -96,14 +96,13 @@ Cada página ahora tiene un título y una descripción únicos que aparecen en l
 - Si la redirección es **301 (permanente)**, Google entiende que son el mismo sitio. Todo el "poder" pasa al dominio principal. El secundario desaparece del índice (comportamiento correcto).
 - Si la redirección es por JavaScript o 302 (temporal), puede duplicar analytics y confundir a Google.
 
-**Qué hay que ajustar cuando se active:**
-- `metadataBase` en `layout.jsx`
-- URLs absolutas en `sitemap.xml`
-- URL del sitemap en `robots.txt`
-- URLs en los datos estructurados (JSON-LD de homepage y propiedades)
-- OG image absoluta
-
-> **Pendiente:** configurar dominio real y redirección 301. **Programado para mañana.**
+**Estado verificado (2026-12-19):**
+- **Dominio canónico activo:** `https://www.roggeroyroma.com` (`200 OK` en Vercel). El dominio raíz `https://roggeroyroma.com` responde `308 Permanent Redirect` hacia `https://www.roggeroyroma.com/`.
+- **Fuente única de verdad en código:** [`utils/siteUrl.js`](utils/siteUrl.js) exporta `SITE_URL` y `getCanonicalOrigin()`, descartando hosts temporales (`*.vercel.app`, `localhost`, `127.0.0.1`) y normalizando `roggeroyroma.com` → `https://www.roggeroyroma.com`.
+- **Aplicado en:** `app/layout.jsx` (`metadataBase`), `app/page.jsx` (JSON-LD), `app/properties/[id]/page.jsx` (JSON-LD), `app/robots.js`, `app/sitemap.js`, `components/ShareButtons.jsx`, `utils/whatsapp.js` y `app/w/[id]/route.js`.
+- **Pendiente fuera del repo:**
+  - En **Vercel → Environment Variables**, actualizar `NEXT_PUBLIC_DOMAIN` a `https://www.roggeroyroma.com` y hacer redeploy (**antes**, agregar `https://www.roggeroyroma.com/*` en las restricciones HTTP referrer de `GOOGLE_API_KEY` en Google Cloud Console porque `lib/google/places-client.js` usa `NEXT_PUBLIC_DOMAIN` como `Referer`).
+  - **`roggeroyroma.com.ar`:** activo en NIC.ar (vence 23/08/2027), pero delegado a `george.ns.cloudflare.com` / `violet.ns.cloudflare.com`, que responden `REFUSED` (mientras `.com` usa `gabe.ns.cloudflare.com` / `gene.ns.cloudflare.com`, que también responden `REFUSED` para `.com.ar`). Hay que dar de alta la zona en la cuenta actual de Cloudflare, actualizar la delegación en NIC.ar (recrear `MX`/`TXT` si se usan correos `@roggeroyroma.com.ar`) y configurar redirección permanente `301`/`308` hacia `https://www.roggeroyroma.com`.
 
 ---
 

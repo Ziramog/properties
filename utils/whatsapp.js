@@ -1,3 +1,5 @@
+import { SITE_URL, getCanonicalOrigin } from '@/utils/siteUrl';
+
 const WA_NUMBER = '5493547563911';
 const WA_RENTAL_NUMBER = '5493547596631';
 
@@ -44,11 +46,11 @@ export function generateWhatsAppLink({ property, context = 'general', customMess
   if (customMessage) {
     message = customMessage;
   } else if (property) {
-    const baseOrigin =
-      origin ||
-      (typeof window !== 'undefined'
-        ? window.location.origin
-        : process.env.NEXT_PUBLIC_DOMAIN || 'https://roggeroyroma.com');
+    const baseOrigin = origin
+      ? getCanonicalOrigin(origin)
+      : typeof window !== 'undefined'
+        ? getCanonicalOrigin(window.location.origin)
+        : SITE_URL;
     const url = `${baseOrigin.replace(/\/$/, '')}/properties/${property._id}`;
     if (context === 'story') {
       const loc = [property.location?.city, property.location?.state].filter(Boolean).join(', ');
@@ -75,12 +77,11 @@ export function generateWhatsAppLink({ property, context = 'general', customMess
  */
 export function generateStoryShortWhatsAppLink({ propertyId, origin } = {}) {
   if (!propertyId) return `https://wa.me/${WA_NUMBER}`;
-  const isBrowserProd = typeof window !== 'undefined' && !window.location.hostname.includes('localhost');
-  const baseOrigin =
-    origin ||
-    (isBrowserProd
-      ? window.location.origin
-      : process.env.NEXT_PUBLIC_DOMAIN || 'https://roggeroyroma.com');
+  const baseOrigin = origin
+    ? getCanonicalOrigin(origin)
+    : typeof window !== 'undefined'
+      ? getCanonicalOrigin(window.location.origin)
+      : SITE_URL;
   return `${baseOrigin.replace(/\/$/, '')}/w/${propertyId}`;
 }
 

@@ -10,6 +10,7 @@ import JsonLd from '@/components/JsonLd';
 import connectDB from '@/config/database';
 import Property from '@/models/Property';
 import { getSiteConfig } from '@/utils/getSiteConfig';
+import { SITE_URL } from '@/utils/siteUrl';
 
 export const revalidate = 600;
 
@@ -44,10 +45,10 @@ const HomePage = async () => {
     '@graph': [
       {
         '@type': 'Organization',
-        '@id': 'https://properties-srs5.vercel.app/#organization',
+        '@id': `${SITE_URL}/#organization`,
         name: 'Roggero & Roma',
-        url: 'https://properties-srs5.vercel.app',
-        logo: 'https://properties-srs5.vercel.app/images/ISOTIPO%20R&R-Photoroom.png',
+        url: SITE_URL,
+        logo: `${SITE_URL}/images/ISOTIPO%20R&R-Photoroom.png`,
         sameAs: [
           'https://www.facebook.com/roggeroyroma',
           'https://www.instagram.com/roggeroyroma',
@@ -62,10 +63,10 @@ const HomePage = async () => {
       },
       {
         '@type': 'RealEstateAgent',
-        '@id': 'https://properties-srs5.vercel.app/#realestateagent',
+        '@id': `${SITE_URL}/#realestateagent`,
         name: 'Roggero & Roma',
-        image: 'https://properties-srs5.vercel.app/images/ISOTIPO%20R&R-Photoroom.png',
-        url: 'https://properties-srs5.vercel.app',
+        image: `${SITE_URL}/images/ISOTIPO%20R&R-Photoroom.png`,
+        url: SITE_URL,
         telephone: siteConfig.contactPhone || '+54 9 9354 7563911',
         email: siteConfig.contactEmail || 'info@roggeroyroma.com.ar',
         address: {
@@ -91,15 +92,15 @@ const HomePage = async () => {
       },
       {
         '@type': 'WebSite',
-        '@id': 'https://properties-srs5.vercel.app/#website',
-        url: 'https://properties-srs5.vercel.app',
+        '@id': `${SITE_URL}/#website`,
+        url: SITE_URL,
         name: 'Roggero & Roma Inmobiliaria',
-        publisher: { '@id': 'https://properties-srs5.vercel.app/#organization' },
+        publisher: { '@id': `${SITE_URL}/#organization` },
         potentialAction: {
           '@type': 'SearchAction',
           target: {
             '@type': 'EntryPoint',
-            urlTemplate: 'https://properties-srs5.vercel.app/properties?term={search_term_string}',
+            urlTemplate: `${SITE_URL}/properties?term={search_term_string}`,
           },
           'query-input': 'required name=search_term_string',
         },

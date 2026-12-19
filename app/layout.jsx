@@ -10,6 +10,7 @@ import localFont from 'next/font/local';
 import 'react-toastify/dist/ReactToastify.css';
 import '@/assets/styles/globals.css';
 import 'photoswipe/dist/photoswipe.css';
+import { SITE_URL } from '@/utils/siteUrl';
 
 const lato = localFont({
   src: [
@@ -41,7 +42,7 @@ const cormorantGaramond = Cormorant_Garamond({
 });
 
 export const metadata = {
-  metadataBase: new URL('https://roggeroyroma.com'),
+  metadataBase: new URL(SITE_URL),
   title: {
     template: '%s · Roggero & Roma',
     default: 'Roggero & Roma | Negocios Inmobiliarios en Alta Gracia, Córdoba',

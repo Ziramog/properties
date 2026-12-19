@@ -1,3 +1,5 @@
+import { SITE_URL } from '@/utils/siteUrl';
+
 export default function robots() {
   return {
     rules: [
@@ -16,6 +18,6 @@ export default function robots() {
         ],
       },
     ],
-    sitemap: 'https://properties-srs5.vercel.app/sitemap.xml',
+    sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

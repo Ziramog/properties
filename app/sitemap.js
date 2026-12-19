@@ -1,5 +1,6 @@
 import connectDB from '@/config/database';
 import Property from '@/models/Property';
+import { SITE_URL } from '@/utils/siteUrl';
 
 export default async function sitemap() {
   await connectDB();
@@ -7,40 +8,40 @@ export default async function sitemap() {
   const properties = await Property.find({}).select('_id updatedAt').lean();
 
   const propertyUrls = properties.map((p) => ({
-    url: `https://properties-srs5.vercel.app/properties/${p._id.toString()}`,
+    url: `${SITE_URL}/properties/${p._id.toString()}`,
     lastModified: p.updatedAt ? new Date(p.updatedAt).toISOString() : new Date().toISOString(),
     changeFrequency: 'weekly',
     priority: 0.8,
   }));
 
   const categoryUrls = [
-    { url: 'https://properties-srs5.vercel.app/properties?type=Casa', priority: 0.7 },
-    { url: 'https://properties-srs5.vercel.app/properties?type=Departamento', priority: 0.7 },
-    { url: 'https://properties-srs5.vercel.app/properties?type=D%C3%BAplex', priority: 0.7 },
-    { url: 'https://properties-srs5.vercel.app/properties?type=Campo', priority: 0.7 },
-    { url: 'https://properties-srs5.vercel.app/properties?type=Terreno', priority: 0.7 },
-    { url: 'https://properties-srs5.vercel.app/properties?type=Inmueble+Comercial', priority: 0.7 },
-    { url: 'https://properties-srs5.vercel.app/properties?operation=venta', priority: 0.7 },
-    { url: 'https://properties-srs5.vercel.app/properties?operation=alquiler', priority: 0.7 },
+    { url: `${SITE_URL}/properties?type=Casa`, priority: 0.7 },
+    { url: `${SITE_URL}/properties?type=Departamento`, priority: 0.7 },
+    { url: `${SITE_URL}/properties?type=D%C3%BAplex`, priority: 0.7 },
+    { url: `${SITE_URL}/properties?type=Campo`, priority: 0.7 },
+    { url: `${SITE_URL}/properties?type=Terreno`, priority: 0.7 },
+    { url: `${SITE_URL}/properties?type=Inmueble+Comercial`, priority: 0.7 },
+    { url: `${SITE_URL}/properties?operation=venta`, priority: 0.7 },
+    { url: `${SITE_URL}/properties?operation=alquiler`, priority: 0.7 },
   ];
 
   const now = new Date().toISOString();
 
   return [
     {
-      url: 'https://properties-srs5.vercel.app',
+      url: SITE_URL,
       lastModified: now,
       changeFrequency: 'daily',
       priority: 1.0,
     },
     {
-      url: 'https://properties-srs5.vercel.app/properties',
+      url: `${SITE_URL}/properties`,
       lastModified: now,
       changeFrequency: 'daily',
       priority: 0.9,
     },
     {
-      url: 'https://properties-srs5.vercel.app/properties/map-all',
+      url: `${SITE_URL}/properties/map-all`,
       lastModified: now,
       changeFrequency: 'weekly',
       priority: 0.7,
