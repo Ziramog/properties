@@ -4,6 +4,7 @@ import 'mapbox-gl/dist/mapbox-gl.css';
 import mapboxgl from 'mapbox-gl';
 import Map, { Marker } from 'react-map-gl';
 import { MAP_DEFAULT_PROPS, MAP_STYLE } from '@/components/shared/MapConfig';
+import { trackMapClick } from '@/utils/analytics';
 import Spinner from './Spinner';
 import MapProvider from '@/components/shared/MapProvider';
 import { Map as GoogleMap, AdvancedMarker } from '@vis.gl/react-google-maps';
@@ -138,9 +139,47 @@ const PropertyMap = ({ property }) => {
     </svg>
   );
 
+  const googleMapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${lat},${lng}`)}&dir_action=navigate`;
+
   return (
     <MapProvider>
       <div className="relative h-[500px]">
+        <a
+          href={googleMapsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Abrir navegación en Google Maps"
+          onClick={() =>
+            trackMapClick({
+              cta_location: 'property_map',
+              context: 'property',
+              property_id: property?._id || property?.id,
+              property_type: property?.type,
+              operation: property?.operation,
+              location:
+                property?.location?.city ||
+                property?.location?.neighborhood ||
+                property?.location?.state,
+            })
+          }
+          className="absolute top-4 left-4 z-10 inline-flex items-center gap-2 bg-white/95 backdrop-blur-sm text-[#0F172A] px-3.5 py-2 rounded-[14px] text-[13px] font-medium border border-black/5 shadow-md hover:bg-white hover:shadow-lg transition-all"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="18"
+            height="18"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="var(--color-brand)"
+            strokeWidth="1.8"
+            aria-hidden="true"
+            className="shrink-0"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+            <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
+          </svg>
+          <span>Abrir en Google Maps</span>
+        </a>
         {mapProvider === 'google' ? (
           <GoogleMap
             defaultZoom={15}
