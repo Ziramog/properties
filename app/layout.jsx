@@ -5,7 +5,6 @@ import GoogleAnalytics from '@/components/GoogleAnalytics';
 import { GlobalProvider } from '@/context/GlobalContext';
 import { Suspense } from 'react';
 import { ToastContainer } from 'react-toastify';
-import { Cormorant_Garamond } from 'next/font/google';
 import localFont from 'next/font/local';
 import 'react-toastify/dist/ReactToastify.css';
 import '@/assets/styles/globals.css';
@@ -33,10 +32,11 @@ const ptSerif = localFont({
   display: 'swap',
 });
 
-const cormorantGaramond = Cormorant_Garamond({
-  subsets: ['latin'],
-  weight: ['400', '600', '700'],
-  style: ['normal', 'italic'],
+const cormorantGaramond = localFont({
+  src: [
+    { path: '../assets/fonts/cormorant-garamond/CormorantGaramond-Variable.woff2', weight: '400 700', style: 'normal' },
+    { path: '../assets/fonts/cormorant-garamond/CormorantGaramond-Italic-Variable.woff2', weight: '400 700', style: 'italic' },
+  ],
   variable: '--font-display',
   display: 'swap',
 });
